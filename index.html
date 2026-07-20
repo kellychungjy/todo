@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Work Hub</title>
+<meta name="theme-color" content="#364C84">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Work Hub">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#364C84;
+  --navy-dark:#2A3B68;
+  --periwinkle:#95B1EE;
+  --cream:#FFFDF8;
+  --page-bg1:#F4F1FF;
+  --page-bg2:#FDF6EC;
+  --text:#22293B;
+  --muted:#5A6479;
+  --red:#C6373C;
+  --amber:#B4690E;
+  --green:#2E7D4F;
+  --card-shadow:0 2px 10px rgba(54,76,132,.10);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{
+  height:100%;
+  -webkit-text-size-adjust:100%;
+  background:var(--page-bg1); /* shown during iOS rubber-band overscroll */
+}
+body{
+  font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);
+  background:linear-gradient(160deg,var(--page-bg1),var(--page-bg2));
+  min-height:100vh;
+  min-height:100dvh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:1rem}
+input,select,textarea{font-family:inherit;font-size:1rem;color:var(--text)}
+a{color:var(--navy)}
+
+/* ---------- layout ---------- */
+#app{display:flex;min-height:100vh}
+#sidebar{display:none}
+#main{
+  flex:1;max-width:640px;margin:0 auto;width:100%;
+  /* top inset clears the Dynamic Island in full-screen (home-screen) mode */
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+}
+#tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  display:flex;background:rgba(255,253,248,.92);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid rgba(54,76,132,.15);
+  box-shadow:0 -2px 12px rgba(54,76,132,.10);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+#tabbar button{
+  flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;font-size:.68rem;color:var(--muted);font-weight:600;
+}
+#tabbar button.active{color:var(--navy)}
+.svgi{flex:none;vertical-align:-3px}
+.pill .svgi{vertical-align:-1px}
+@media(min-width:900px){
+  #tabbar{display:none}
+  #sidebar{
+    display:flex;flex-direction:column;gap:4px;width:210px;padding:24px 14px;
+    background:var(--cream);border-right:1px solid rgba(54,76,132,.12);min-height:100vh;
+    position:sticky;top:0;height:100vh;
+  }
+  #sidebar h1{font-size:1.15rem;color:var(--navy);padding:0 10px 16px}
+  #sidebar button{
+    display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
+    color:var(--muted);font-weight:600;text-align:left;min-height:44px;
+  }
+  #sidebar button.active{background:var(--navy);color:#fff}
+  #sidebar button:not(.active):hover{background:rgba(54,76,132,.08)}
+  #main{padding:28px 24px 60px}
+}
+
+/* ---------- typography / sections ---------- */
+.screen-title{font-size:1.5rem;font-weight:800;color:var(--navy);margin-bottom:4px}
+.screen-sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+.section-label{
+  font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin:26px 2px 10px;
+}
+.section-label.danger{color:var(--red)}
+.section-label:first-child{margin-top:0}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--cream);border-radius:var(--radius);box-shadow:var(--card-shadow);
+  padding:14px 16px;margin-bottom:12px;position:relative;
+  transition:opacity .35s,transform .35s;
+}
+.card.muted-card{opacity:.62}
+.card.completing{opacity:0;transform:translateX(24px)}
+.card-row{display:flex;gap:12px;align-items:flex-start}
+.card-main{flex:1;min-width:0}
+.card-title{font-size:1.05rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.card-title.struck{text-decoration:line-through;color:var(--muted);font-weight:600}
+.card-body{font-size:.95rem;color:var(--text);margin-top:3px;overflow-wrap:anywhere}
+.card-notes{font-size:.85rem;color:var(--muted);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+
+/* big check circle */
+.check{
+  width:30px;height:30px;min-width:30px;border-radius:50%;border:2.5px solid var(--periwinkle);
+  background:#fff;display:flex;align-items:center;justify-content:center;margin-top:2px;
+  font-size:1rem;color:#fff;padding:0;
+}
+.check.on{background:var(--navy);border-color:var(--navy)}
+.check-hit{padding:7px;margin:-7px;background:none;border:none}
+
+/* pills */
+.pill{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;
+  font-size:.74rem;font-weight:700;background:rgba(54,76,132,.10);color:var(--navy);
+  white-space:nowrap;
+}
+.pill.red{background:rgba(198,55,60,.12);color:var(--red)}
+.pill.amber{background:rgba(180,105,14,.13);color:var(--amber)}
+.pill.green{background:rgba(46,125,79,.12);color:var(--green)}
+.pill.grey{background:rgba(90,100,121,.12);color:var(--muted)}
+.pill.solid-red{background:var(--red);color:#fff}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:10px 18px;border-radius:11px;font-weight:700;font-size:.95rem;
+}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:active{background:var(--navy-dark)}
+.btn-outline{border:2px solid var(--navy);color:var(--navy);background:#fff}
+.btn-ghost{color:var(--navy);background:rgba(54,76,132,.08)}
+.btn-danger-ghost{color:var(--red);background:rgba(198,55,60,.09)}
+.btn-block{width:100%}
+.btn-nav{
+  display:flex;width:100%;min-height:48px;background:var(--navy);color:#fff;border-radius:11px;
+  font-weight:800;font-size:1rem;text-decoration:none;align-items:center;justify-content:center;gap:8px;
+  margin-top:10px;
+}
+.icon-btn{
+  min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:10px;color:var(--muted);font-size:1.05rem;
+}
+.icon-btn:active{background:rgba(54,76,132,.10)}
+
+/* quick add */
+.quick-add{display:flex;gap:8px;margin-bottom:16px}
+.quick-add input{
+  flex:1;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(54,76,132,.25);
+  background:#fff;
+}
+.quick-add input:focus{outline:2px solid var(--periwinkle)}
+
+/* appointment cards */
+.appt-time{font-size:1.35rem;font-weight:800;color:var(--navy);line-height:1.1}
+.day-head{display:flex;align-items:baseline;gap:8px;margin:20px 2px 8px}
+.day-head .dname{font-weight:800;color:var(--navy);font-size:1rem}
+.day-head .dnum{color:var(--muted);font-size:.85rem;font-weight:600}
+.day-head.today-head .dname{color:#fff;background:var(--navy);padding:2px 12px;border-radius:999px}
+.week-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.week-nav .wk-label{font-weight:800;color:var(--navy)}
+
+/* prep checklist */
+.prep-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(54,76,132,.14)}
+.prep-item:last-child{border-bottom:none}
+.prep-item .plabel{flex:1;font-size:.95rem;padding-top:4px}
+.prep-item .plabel.struck{text-decoration:line-through;color:var(--muted)}
+.prep-sub{font-size:.8rem;color:var(--muted);margin-top:2px}
+.prep-sub.call-now{color:var(--red);font-weight:800}
+
+/* forms / modal */
+#modal-root{position:fixed;inset:0;z-index:100;display:none}
+#modal-root.open{display:flex;align-items:flex-end;justify-content:center;background:rgba(34,41,59,.45)}
+@media(min-width:600px){#modal-root.open{align-items:center}}
+.modal{
+  background:var(--cream);width:100%;max-width:560px;overflow-y:auto;
+  max-height:92vh;max-height:92dvh;
+  -webkit-overflow-scrolling:touch;
+  border-radius:18px 18px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 30px rgba(34,41,59,.25);
+}
+@media(min-width:600px){.modal{border-radius:18px}}
+.modal h2{color:var(--navy);font-size:1.2rem;margin-bottom:14px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;min-height:44px;padding:10px 12px;border-radius:10px;
+  border:1.5px solid rgba(54,76,132,.25);background:#fff;
+}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--periwinkle)}
+.field-row{display:flex;gap:10px}
+.field-row .field{flex:1}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions .btn{flex:1}
+.warn-box{
+  background:rgba(180,105,14,.12);color:var(--amber);border-radius:10px;padding:10px 12px;
+  font-size:.87rem;font-weight:600;margin-bottom:12px;
+}
+.msg-preview{
+  background:#fff;border:1.5px solid rgba(54,76,132,.25);border-radius:10px;padding:12px;
+  white-space:pre-wrap;font-size:.92rem;width:100%;min-height:150px;
+}
+
+/* empty states */
+.empty{
+  background:rgba(255,253,248,.7);border:1.5px dashed rgba(54,76,132,.28);border-radius:var(--radius);
+  padding:26px 18px;text-align:center;color:var(--muted);margin-bottom:12px;
+}
+.empty p{margin-bottom:12px;font-size:.95rem}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.offset-sel{
+  font-size:.78rem;font-weight:600;color:var(--muted);margin-top:5px;
+  padding:4px 8px;min-height:0;border-radius:8px;border:1.5px solid rgba(54,76,132,.25);background:#fff;
+}
+.screen-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.head-actions{display:flex;gap:8px}
+.head-btn{width:44px;height:44px;min-width:44px;background:rgba(54,76,132,.08);border-radius:12px;font-size:1.15rem;color:var(--navy)}
+.list-open-btn{width:100%;text-align:left;padding:0;background:none}
+.small-note{font-size:.8rem;color:var(--muted);margin-top:6px}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(80px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;
+  padding:10px 20px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:200;
+  box-shadow:0 4px 16px rgba(34,41,59,.3);opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.toast.show{opacity:1}
+
+/* ---------- dark mode ---------- */
+:root[data-theme="dark"]{
+  /* readability first: headings and key text are near-white, not tinted blue */
+  --navy:#F5F7FC;
+  --navy-dark:#DDE4F3;
+  --periwinkle:#5F76B0;
+  --cream:#1E2433;
+  --page-bg1:#141824;
+  --page-bg2:#1A1E2C;
+  --text:#F0F3FA;
+  --muted:#AEB8CC;
+  --red:#F58F93;
+  --amber:#EBB064;
+  --green:#8AD4A8;
+  --card-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea,
+[data-theme="dark"] .msg-preview,
+[data-theme="dark"] .quick-add input{background:#262D40;border-color:rgba(175,196,247,.28);color:var(--text)}
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-nav,
+[data-theme="dark"] .toast,
+[data-theme="dark"] .day-head.today-head .dname{background:#4763A8;color:#fff}
+[data-theme="dark"] .btn-primary:active{background:#3B5391}
+[data-theme="dark"] .check{background:#262D40}
+[data-theme="dark"] .check.on{background:#4763A8;border-color:#4763A8;color:#fff}
+[data-theme="dark"] .btn-outline{background:transparent}
+[data-theme="dark"] .btn-ghost,[data-theme="dark"] .head-btn{background:rgba(175,196,247,.13)}
+[data-theme="dark"] #tabbar{background:rgba(30,36,51,.92);border-top-color:rgba(175,196,247,.15)}
+[data-theme="dark"] #sidebar{background:#1E2433;border-right-color:rgba(175,196,247,.12)}
+[data-theme="dark"] #sidebar button.active{background:#4763A8;color:#fff}
+[data-theme="dark"] #sidebar button:not(.active):hover{background:rgba(175,196,247,.10)}
+[data-theme="dark"] .empty{background:rgba(30,36,51,.6);border-color:rgba(175,196,247,.25)}
+[data-theme="dark"] .pill{background:rgba(175,196,247,.16);color:#C9D6F8}
+[data-theme="dark"] .pill.red{background:rgba(240,123,127,.16);color:var(--red)}
+[data-theme="dark"] .pill.amber{background:rgba(229,165,78,.16);color:var(--amber)}
+[data-theme="dark"] .pill.green{background:rgba(123,203,156,.16);color:var(--green)}
+[data-theme="dark"] .pill.grey{background:rgba(154,165,190,.16);color:var(--muted)}
+[data-theme="dark"] .pill.solid-red{background:#C6373C;color:#fff}
+[data-theme="dark"] .prep-item{border-bottom-color:rgba(175,196,247,.15)}
+[data-theme="dark"] .warn-box{background:rgba(229,165,78,.14)}
+[data-theme="dark"] .modal{box-shadow:0 -6px 30px rgba(0,0,0,.55)}
+[data-theme="dark"] #modal-root.open{background:rgba(0,0,0,.55)}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar"></aside>
+  <main id="main"></main>
+  <nav id="tabbar"></nav>
+</div>
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Work Hub — single-user, static, localStorage-persisted
+   ============================================================ */
+
+const STORE_KEY = "workhub_v1";
+
+const DEFAULT_TEMPLATE =
+"Name: {client_name}\nMeeting Details\nDate: {date}\nTime: {time}\nLocation: {maps_link}\nProperty: {property}";
+
+const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+const WEEKDAYS = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+function defaultDB(){
+  return {
+    todos: [],          // {id,title,due_date,priority,notes,done}
+    followups: [],      // {id,client_name,follow_up_about,channel,phone,due_date,last_contacted,status,notes}
+    appointments: [],   // {id,title,date,time,client_name,client_phone,meetpoint_label,meetpoint_link,key_location,contractor_name,contractor_phone,notes,prep:[{id,label,done,auto}]}
+    lists: [],          // {id,name,type:'checklist'|'tracker',archived,items:[]}
+    presets: [],        // {id,name,items:[label,...]}
+    settings: Object.assign({}, SETTINGS_DEFAULTS)
+  };
+}
+const OFFICE_DEFAULTS = { open: "08:00", close: "17:00", friBreakStart: "12:00", friBreakEnd: "14:00", satClose: "12:00" };
+const SETTINGS_DEFAULTS = { messageTemplate: DEFAULT_TEMPLATE, leader_phone: "", theme: "auto", office: OFFICE_DEFAULTS, keyDayBefore: true };
+
+let db;
+try {
+  db = Object.assign(defaultDB(), JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
+  db.settings = Object.assign({}, SETTINGS_DEFAULTS, db.settings || {});
+} catch(e){ db = defaultDB(); }
+
+function applyTheme(){
+  const pref = db.settings.theme || "auto";
+  const dark = pref === "dark" ||
+    (pref === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content = dark ? "#141824" : "#364C84";
+}
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+
+/* ---------------- date helpers ---------------- */
+function todayISO(){ return toISO(new Date()); }
+function toISO(d){
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function fromISO(iso){
+  const [y,m,d] = iso.split("-").map(Number);
+  return new Date(y, m-1, d);
+}
+function fmtDateShort(iso){
+  if(!iso) return "";
+  const d = fromISO(iso);
+  return d.getDate() + " " + cap(MONTHS[d.getMonth()].slice(0,3));
+}
+function fmtDateLong(iso){
+  const d = fromISO(iso);
+  return d.getDate() + " " + cap(MONTHS[d.getMonth()]) + ", " + cap(WEEKDAYS[d.getDay()]);
+}
+function fmtTime12(hhmm){
+  if(!hhmm) return "";
+  let [h,m] = hhmm.split(":").map(Number);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12; if(h === 0) h = 12;
+  return h + ":" + String(m).padStart(2,"0") + " " + ap;
+}
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function isOverdue(iso){ return iso && iso < todayISO(); }
+function startOfWeek(d){
+  const x = new Date(d); const wd = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - wd); x.setHours(0,0,0,0); return x;
+}
+function apptDateTime(a){
+  const d = fromISO(a.date);
+  if(a.time){ const [h,m] = a.time.split(":").map(Number); d.setHours(h, m, 0, 0); }
+  return d;
+}
+
+/* ---------------- misc helpers ---------------- */
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function escAttr(s){ return esc(s); }
+
+/* inline SVG icon set (Feather-style line icons) */
+const ICONS = {
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  tasks: '<polyline points="9 11 12 14 22 4"/><path d="M21 14v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  message: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
+  send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  restore: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  edit: '<path d="M17 3a2.83 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  key: '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3-3.5 3.5z"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'
+};
+function icon(name, size){
+  size = size || 18;
+  return `<svg class="svgi" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+function waLink(phone, text){
+  let digits = String(phone || "").replace(/\D/g,"");
+  if(!digits) return null;
+  if(digits.length <= 7) digits = "673" + digits;   // Brunei default
+  return "https://wa.me/" + digits + (text ? "?text=" + encodeURIComponent(text) : "");
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+/* ============================================================
+   Message parsing (paste -> appointment)
+   ============================================================ */
+function parseClientMessage(text){
+  const out = { client_name:"", date:"", time:"", meetpoint_link:"", property:"", warnings:[] };
+  if(!text) return out;
+  // Insert line breaks before every known label so run-together messages still split.
+  const prepped = text.replace(/\r/g,"")
+    .replace(/(name|date|time|location|property)\s*:/gi, m => "\n" + m);
+  const lines = prepped.split("\n").map(l => l.trim()).filter(Boolean);
+  let rawDate = "";
+  for(const line of lines){
+    const m = line.match(/^(name|date|time|location|property)\s*:\s*(.*)$/i);
+    if(!m) continue;
+    const label = m[1].toLowerCase(), val = m[2].trim();
+    if(label === "name") out.client_name = val;
+    else if(label === "date") rawDate = val;
+    else if(label === "time") out.time = parseTimeText(val) || "";
+    else if(label === "location"){
+      const u = val.match(/https?:\/\/\S+/);
+      if(u && /maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google|google\.[a-z.]+\/maps/i.test(u[0]))
+        out.meetpoint_link = u[0];
+      else if(u) out.meetpoint_link = u[0];
+    }
+    else if(label === "property") out.property = val;
+  }
+  // Fallback: any maps URL anywhere in the message
+  if(!out.meetpoint_link){
+    const u = text.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.\S+|www\.google\.[a-z.]+\/maps)\S*/i);
+    if(u) out.meetpoint_link = u[0];
+  }
+  // Fallback greeting: "Hi Hjh Aina," / "Dear Mr Lim,"
+  if(!out.client_name){
+    const g = text.match(/^\s*(?:hi|dear|hello|salam)\s+([^,\n!]{1,40})[,\n!]/im);
+    if(g) out.client_name = g[1].trim();
+  }
+  if(rawDate){
+    const parsed = parseDateText(rawDate);
+    if(parsed){
+      out.date = parsed.iso;
+      // weekday cross-check
+      const claimed = rawDate.toLowerCase().match(/monday|tuesday|wednesday|thursday|friday|saturday|sunday/);
+      if(claimed){
+        const actual = WEEKDAYS[fromISO(parsed.iso).getDay()];
+        if(actual !== claimed[0])
+          out.warnings.push(fmtDateShort(parsed.iso) + " " + fromISO(parsed.iso).getFullYear() +
+            " is a " + cap(actual) + ", not " + cap(claimed[0]) + " — check the date");
+      }
+    }
+  }
+  return out;
+}
+
+function parseDateText(s){
+  s = s.trim().toLowerCase();
+  let day = null, mon = null;
+  let m = s.match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})(?:\s*[\/\-]\s*(\d{2,4}))?/); // 22/7 or 22/7/2026
+  if(m){
+    day = +m[1]; mon = +m[2];
+    if(m[3]){ let y = +m[3]; if(y < 100) y += 2000; return buildDate(y, mon, day); }
+  } else {
+    m = s.match(/(\d{1,2})\s*(?:st|nd|rd|th)?\s+([a-z]{3,})/);          // 22 july
+    if(m && monthIndex(m[2]) >= 0){ day = +m[1]; mon = monthIndex(m[2]) + 1; }
+    else {
+      m = s.match(/([a-z]{3,})\s+(\d{1,2})/);                            // july 22
+      if(m && monthIndex(m[1]) >= 0){ day = +m[2]; mon = monthIndex(m[1]) + 1; }
+    }
+  }
+  if(day == null || mon == null || mon < 1 || mon > 12 || day < 1 || day > 31) return null;
+  // Year: current year; if that date passed 6+ months ago, assume next year
+  const now = new Date();
+  let y = now.getFullYear();
+  const cand = new Date(y, mon-1, day);
+  if((now - cand) / 86400000 >= 180) y += 1;
+  return buildDate(y, mon, day);
+}
+function buildDate(y, mon, day){
+  const d = new Date(y, mon-1, day);
+  if(d.getMonth() !== mon-1 || d.getDate() !== day) return null;
+  return { iso: toISO(d) };
+}
+function monthIndex(name){
+  name = name.toLowerCase();
+  return MONTHS.findIndex(mm => mm.startsWith(name.slice(0,3)));
+}
+function parseTimeText(s){
+  s = s.trim().toLowerCase();
+  let m = s.match(/(\d{1,2})[:.](\d{2})\s*(am|pm)?/);
+  let h, min;
+  if(m){ h = +m[1]; min = +m[2]; if(m[3]) ({h} = to24(h, m[3])); }
+  else {
+    m = s.match(/\b(\d{1,2})\s*(am|pm)\b/);
+    if(m){ h = +m[1]; min = 0; ({h} = to24(h, m[2])); }
+    else {
+      m = s.match(/\b(\d{3,4})\b/);   // 1630
+      if(m){ const v = m[1].padStart(4,"0"); h = +v.slice(0,2); min = +v.slice(2); }
+    }
+  }
+  if(h == null || h > 23 || min > 59) return null;
+  return String(h).padStart(2,"0") + ":" + String(min).padStart(2,"0");
+}
+function to24(h, ap){
+  if(ap === "pm" && h < 12) h += 12;
+  if(ap === "am" && h === 12) h = 0;
+  return { h };
+}
+
+/* ============================================================
+   Message generation (appointment -> client message)
+   ============================================================ */
+function generateClientMessage(a){
+  const tpl = db.settings.messageTemplate || DEFAULT_TEMPLATE;
+  const property = a.meetpoint_label || (a.title || "").replace(/^Viewing\s+—\s+/,"").replace(/^Meeting\s+—\s+/,"");
+  let msg = tpl
+    .replace(/\{client_name\}/g, a.client_name || "")
+    .replace(/\{date\}/g, a.date ? fmtDateLong(a.date) : "")
+    .replace(/\{time\}/g, a.time ? fmtTime12(a.time) : "")
+    .replace(/\{maps_link\}/g, a.meetpoint_link || "")
+    .replace(/\{property\}/g, property || "");
+  // Omit lines whose label ended up with no value (e.g. no property saved)
+  msg = msg.split("\n").filter(line => {
+    const lm = line.match(/^\s*\w[\w ]*:\s*(.*)$/);
+    return !(lm && lm[1].trim() === "");
+  }).join("\n");
+  return msg;
+}
+
+/* ============================================================
+   Prep checklist logic
+   ============================================================ */
+const VIEWING_PREP = ["Print floor plans", "Get keys"];
+
+function keysLabel(a){
+  return "Get keys" + (a.key_location ? " — " + a.key_location : "");
+}
+function contractorLabel(a){
+  return "Call contractor 1 hour before" + (a.contractor_name ? " (" + a.contractor_name + ")" : "");
+}
+function syncContractorItem(a){
+  a.prep = a.prep || [];
+  // an actionable key location (Office/Contractor) implies a keys prep item — the
+  // deadline engine hangs off that item, so ensure it exists even without viewing prep
+  if((a.key_location === "Office" || a.key_location === "Contractor") &&
+     !a.prep.some(p => p.auto === "keys"))
+    a.prep.push({ id: uid(), label: keysLabel(a), done: false, auto: "keys" });
+  const idx = a.prep.findIndex(p => p.auto === "contractor");
+  if(a.key_location === "Contractor"){
+    if(idx === -1) a.prep.push({ id: uid(), label: contractorLabel(a), done: false, auto: "contractor" });
+    else a.prep[idx].label = contractorLabel(a);
+  } else if(idx !== -1){
+    a.prep.splice(idx, 1);
+  }
+  // keep "Get keys" label in sync with key location
+  const k = a.prep.find(p => p.auto === "keys");
+  if(k) k.label = keysLabel(a);
+}
+function addViewingPrep(a){
+  a.prep = a.prep || [];
+  const labels = a.prep.map(p => p.label.toLowerCase());
+  if(!labels.some(l => l.includes("floor plan")))
+    a.prep.push({ id: uid(), label: "Print floor plans", done: false });
+  if(!a.prep.some(p => p.auto === "keys"))
+    a.prep.push({ id: uid(), label: keysLabel(a), done: false, auto: "keys" });
+  syncContractorItem(a);
+}
+function prepLeft(a){ return (a.prep || []).filter(p => !p.done).length; }
+function contractorCallInfo(a){
+  // returns {text, urgent} for the auto contractor item
+  const dt = apptDateTime(a);
+  const call = new Date(dt.getTime() - 3600000);
+  const now = new Date();
+  if(now >= call && now <= dt) return { text: "Call now", urgent: true };
+  return { text: "Call by " + fmtTime12(String(call.getHours()).padStart(2,"0") + ":" + String(call.getMinutes()).padStart(2,"0")), urgent: false };
+}
+
+/* ============================================================
+   Prep deadlines — worked backwards from developer office hours
+   ============================================================ */
+function officeCfg(){ return Object.assign({}, OFFICE_DEFAULTS, db.settings.office || {}); }
+function p2(n){ return String(n).padStart(2,"0"); }
+function fmtHM(d){ return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+function officeWindowsFor(date){
+  const o = officeCfg();
+  const dow = date.getDay();
+  const mk = t => { const [h,m] = t.split(":").map(Number); const d = new Date(date); d.setHours(h,m,0,0); return d; };
+  if(dow === 0) return [];                                                      // Sunday closed
+  if(dow === 6) return [{ start: mk(o.open), end: mk(o.satClose) }];            // Sat half day
+  if(dow === 5) return [{ start: mk(o.open), end: mk(o.friBreakStart) },        // Fri prayer break
+                        { start: mk(o.friBreakEnd), end: mk(o.close) }];
+  return [{ start: mk(o.open), end: mk(o.close) }];
+}
+function computeKeyDeadline(a, ignorePref){
+  // latest office window that still leaves 1 h before the appointment;
+  // with the day-before preference on, same-day windows don't count at all
+  const appt = apptDateTime(a);
+  let latest = new Date(appt.getTime() - 3600000);
+  if(db.settings.keyDayBefore !== false && !ignorePref){
+    const dayStart = new Date(appt); dayStart.setHours(0,0,0,0);
+    if(dayStart < latest) latest = dayStart;
+  }
+  for(let i = 0; i <= 14; i++){
+    const day = new Date(appt); day.setHours(0,0,0,0); day.setDate(day.getDate() - i);
+    const wins = officeWindowsFor(day).slice().reverse();
+    for(const w of wins){
+      const cutoff = new Date(Math.min(w.end.getTime(), latest.getTime()));
+      if(cutoff > w.start) return { deadline: cutoff, window: w, sameDay: i === 0 };
+    }
+  }
+  return null;
+}
+function keyDeadlineReason(a, r){
+  if(!r) return "no office window before this appointment";
+  const appt = apptDateTime(a);
+  const o = officeCfg();
+  if(r.sameDay){
+    // if the window end is what cuts it off, that constraint is the real story
+    if(fmtHM(r.deadline) === fmtHM(r.window.end)){
+      if(appt.getDay() === 5 && fmtHM(r.window.end) === o.friBreakStart)
+        return "prayer break " + fmtTime12(o.friBreakStart) + "–" + fmtTime12(o.friBreakEnd);
+      return "office closes " + fmtTime12(fmtHM(r.window.end)) + " today";
+    }
+    return "1 hr before your appointment";
+  }
+  const apptDay = fromISO(a.date);
+  const closed = [];
+  const d = new Date(r.deadline); d.setHours(0,0,0,0); d.setDate(d.getDate() + 1);
+  for(; d <= apptDay; d.setDate(d.getDate() + 1)){
+    if(officeWindowsFor(d).length === 0) closed.push(cap(WEEKDAYS[d.getDay()].slice(0,3)));
+  }
+  const bits = [];
+  if(closed.length) bits.push("office closed " + closed.join("/"));
+  // if a same-day window would have worked, the day-before preference is the real constraint
+  const un = (db.settings.keyDayBefore !== false) ? computeKeyDeadline(a, true) : null;
+  if(un && un.sameDay) bits.push("you collect keys the day before");
+  else if(officeWindowsFor(apptDay).length) bits.push("no usable time before your appointment");
+  return bits.join(" · ") || "last office window before your appointment";
+}
+function nextOfficeWindow(after){
+  for(let i = 0; i < 15; i++){
+    const day = new Date(after); day.setHours(0,0,0,0); day.setDate(day.getDate() + i);
+    for(const w of officeWindowsFor(day)){
+      if(w.end > after) return { start: new Date(Math.max(w.start.getTime(), after.getTime())), end: w.end };
+    }
+  }
+  return null;
+}
+function prepDoBy(a, p){
+  const appt = apptDateTime(a);
+  const dayBefore = () => { const d = new Date(appt); d.setDate(d.getDate() - 1); d.setHours(18,0,0,0); return d; };
+  if(p.auto === "keys"){
+    if(a.key_location === "Office"){ const r = computeKeyDeadline(a); return r ? r.deadline : null; }
+    if(a.key_location === "Contractor") return dayBefore();
+    return null;                                    // with me / not set: nothing to fetch
+  }
+  if(p.auto === "contractor") return new Date(appt.getTime() - 3600000);
+  if(/floor ?plan|site ?plan/i.test(p.label)) return dayBefore();
+  if(p.offset === "day_before") return dayBefore();
+  if(p.offset === "two_before"){ const d = dayBefore(); d.setDate(d.getDate() - 1); return d; }
+  if(p.offset === "office"){ const r = computeKeyDeadline(a, true); return r ? r.deadline : null; }  // keys pref doesn't apply to custom items
+  return appt;                                      // default: day of
+}
+function fmtDeadline(d){
+  const iso = toISO(d), t0 = todayISO();
+  const time = fmtTime12(fmtHM(d));
+  if(iso === t0) return "today " + time;
+  const tom = new Date(); tom.setDate(tom.getDate() + 1);
+  if(iso === toISO(tom)) return "tomorrow " + time;
+  const days = Math.round((fromISO(iso) - fromISO(t0)) / 86400000);
+  const dn = cap(WEEKDAYS[d.getDay()].slice(0,3));
+  return (days > 0 && days < 7 ? dn : dn + " " + d.getDate() + "/" + (d.getMonth()+1)) + " " + time;
+}
+function collectPrepDue(){
+  const now = new Date();
+  const endToday = new Date(); endToday.setHours(23,59,59,999);
+  const out = [];
+  for(const a of db.appointments){
+    const at = apptDateTime(a);
+    if(at <= now) continue;
+    for(const p of (a.prep || [])){
+      if(p.done) continue;
+      if(p.auto === "keys" && a.key_location === "Office" && !computeKeyDeadline(a)){
+        out.push({ a, p, doBy: null, overdue: true, impossible: true }); continue;
+      }
+      const doBy = prepDoBy(a, p);
+      if(doBy && doBy <= endToday) out.push({ a, p, doBy, overdue: doBy < now });
+    }
+  }
+  out.sort((x,y) => ((y.overdue?1:0) - (x.overdue?1:0)) ||
+    ((x.doBy ? x.doBy.getTime() : 0) - (y.doBy ? y.doBy.getTime() : 0)));
+  return out;
+}
+function prepDueCard(x){
+  const { a, p, doBy, overdue, impossible } = x;
+  const at = apptDateTime(a);
+  const when = cap(WEEKDAYS[at.getDay()].slice(0,3)) + " " + fmtTimeCompact(a.time);
+  let sub;
+  if(impossible){
+    sub = `<span style="color:var(--red);font-weight:700">no office window left before the appointment — consider rescheduling</span>`;
+  } else if(overdue){
+    let line = "was due " + fmtDeadline(doBy);
+    if(p.auto === "keys" && a.key_location === "Office"){
+      const nw = nextOfficeWindow(new Date());
+      if(nw){
+        line += " · next office window " + fmtDeadline(nw.start);
+        if(nw.start > new Date(at.getTime() - 3600000)) line += " — after your appointment, consider rescheduling";
+      }
+    }
+    sub = `<span style="color:var(--red);font-weight:700">${esc(line)}</span>`;
+  } else {
+    let line = "by " + fmtDeadline(doBy);
+    if(p.auto === "keys" && a.key_location === "Office"){
+      const r = computeKeyDeadline(a);
+      if(r) line += " (" + keyDeadlineReason(a, r) + ")";
+    }
+    sub = esc(line);
+  }
+  return `<div class="card">
+    <div class="card-row">
+      <button class="check-hit" onclick="togglePrepQuick('${a.id}','${p.id}')" aria-label="Mark done">
+        <span class="check"></span></button>
+      <div class="card-main">
+        <div class="card-title">${esc(p.label)}</div>
+        <div class="card-body">${esc(a.title)} (${when})</div>
+        <div class="card-notes">${sub}</div>
+      </div>
+      <button class="icon-btn" onclick="openApptDetail('${a.id}')" aria-label="Open appointment">⋯</button>
+    </div>
+  </div>`;
+}
+function togglePrepQuick(aid, pid){
+  const a = db.appointments.find(x => x.id === aid);
+  const p = a.prep.find(x => x.id === pid);
+  p.done = true; save(); render();
+}
+
+/* ============================================================
+   Navigation / rendering
+   ============================================================ */
+let state = { tab: "today", weekOffset: 0, openList: null };
+
+const TABS = [
+  { id:"today",     ico:"home",     label:"Today" },
+  { id:"week",      ico:"calendar", label:"Week" },
+  { id:"todo",      ico:"tasks",    label:"To-Do" },
+  { id:"followups", ico:"message",  label:"Follow-Ups" },
+  { id:"lists",     ico:"list",     label:"Lists" },
+  { id:"settings",  ico:"settings", label:"Settings" }
+];
+
+function go(tab){
+  state.tab = tab;
+  if(tab !== "lists") state.openList = null;
+  if(tab === "week") state.weekOffset = 0;
+  render();
+  window.scrollTo(0,0);
+}
+
+function render(){
+  renderNav();
+  const main = document.getElementById("main");
+  switch(state.tab){
+    case "today":     main.innerHTML = viewToday(); break;
+    case "week":      main.innerHTML = viewWeek(); break;
+    case "todo":      main.innerHTML = viewTodo(); break;
+    case "followups": main.innerHTML = viewFollowups(); break;
+    case "lists":     main.innerHTML = state.openList ? viewListDetail(state.openList) : viewLists(); break;
+    case "settings":  main.innerHTML = viewSettings(); break;
+    case "help":      main.innerHTML = viewHelp(); break;
+  }
+}
+function renderNav(){
+  document.getElementById("tabbar").innerHTML = TABS.map(t =>
+    `<button class="${state.tab===t.id?'active':''}" onclick="go('${t.id}')">
+       ${icon(t.ico, 21)}${t.label}</button>`).join("");
+  document.getElementById("sidebar").innerHTML =
+    `<h1>Work Hub</h1>` + TABS.map(t =>
+    `<button class="${state.tab===t.id?'active':''}" onclick="go('${t.id}')">
+       ${icon(t.ico, 18)}${t.label}</button>`).join("");
+}
+
+/* ============================================================
+   TODAY (dashboard)
+   ============================================================ */
+function viewToday(){
+  const iso = todayISO();
+  const todays = db.appointments.filter(a => a.date === iso)
+    .sort((a,b) => (a.time||"").localeCompare(b.time||""));
+  const overdueTodos = db.todos.filter(t => !t.done && isOverdue(t.due_date));
+  const overdueFups = db.followups.filter(f => f.status !== "Done" && isOverdue(f.due_date));
+
+  let h = `<div class="screen-head">
+      <div>
+        <div class="screen-title">Today</div>
+        <div class="screen-sub">${fmtDateLong(iso)}</div>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn head-btn" onclick="openPasteModal()" aria-label="Paste message" title="Paste message">${icon('clipboard',20)}</button>
+        <button class="icon-btn head-btn" onclick="quickExport()" aria-label="Send week to leader" title="Send week to leader">${icon('send',20)}</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openApptForm()">+ Appointment</button>
+    </div>`;
+
+  const prepDue = collectPrepDue();
+  if(prepDue.length){
+    h += `<div class="section-label ${prepDue.some(x => x.overdue) ? 'danger' : ''}">Prep due today</div>`;
+    h += prepDue.map(prepDueCard).join("");
+  }
+
+  h += `<div class="section-label">Today's appointments</div>`;
+  h += todays.length
+    ? todays.map(apptCard).join("")
+    : `<div class="empty"><p>No appointments today.</p>
+        <button class="btn btn-ghost" onclick="openApptForm()">+ Add appointment</button></div>`;
+
+  if(overdueTodos.length){
+    h += `<div class="section-label danger">Overdue to-dos</div>` + overdueTodos.map(todoCard).join("");
+  }
+  if(overdueFups.length){
+    h += `<div class="section-label danger">Overdue follow-ups</div>` + overdueFups.map(followupCard).join("");
+  }
+  if(!overdueTodos.length && !overdueFups.length){
+    h += `<div class="section-label">Overdue</div>
+      <div class="empty"><p>Nothing overdue. Nice and clear.</p></div>`;
+  }
+  return h;
+}
+
+/* ============================================================
+   WEEK
+   ============================================================ */
+function viewWeek(){
+  const base = startOfWeek(new Date());
+  base.setDate(base.getDate() + state.weekOffset * 7);
+  const days = [];
+  for(let i=0;i<7;i++){ const d = new Date(base); d.setDate(d.getDate()+i); days.push(d); }
+  const end = days[6];
+  const label = days[0].getDate() + " " + cap(MONTHS[days[0].getMonth()].slice(0,3)) +
+    " – " + end.getDate() + " " + cap(MONTHS[end.getMonth()].slice(0,3));
+
+  const weekAppts = db.appointments.filter(a => a.date >= toISO(days[0]) && a.date <= toISO(end));
+
+  let h = `<div class="screen-head">
+      <div class="screen-title">Week</div>
+      <div class="head-actions">
+        <button class="icon-btn head-btn" onclick="openPasteModal()" aria-label="Paste message" title="Paste message">${icon('clipboard',20)}</button>
+        <button class="icon-btn head-btn" onclick="quickExport()" aria-label="Send week to leader" title="Send week to leader">${icon('send',20)}</button>
+      </div>
+    </div>
+    <div class="week-nav">
+      <button class="icon-btn" onclick="state.weekOffset--;render()" aria-label="Previous week">←</button>
+      <span class="wk-label">${label}${state.weekOffset===0?" · this week":""}</span>
+      <button class="icon-btn" onclick="state.weekOffset++;render()" aria-label="Next week">→</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openApptForm(null,'${toISO(days[0])}')">+ Add appointment</button>
+    </div>`;
+
+  if(!weekAppts.length){
+    h += `<div class="empty"><p>No appointments this week.</p>
+      <button class="btn btn-ghost" onclick="openApptForm(null,'${toISO(days[0])}')">+ Add appointment</button></div>`;
+    return h;
+  }
+  const todayStr = todayISO();
+  for(const d of days){
+    const iso = toISO(d);
+    const appts = weekAppts.filter(a => a.date === iso).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    if(!appts.length) continue;
+    const isToday = iso === todayStr;
+    h += `<div class="day-head ${isToday?'today-head':''}">
+      <span class="dname">${isToday ? "Today" : cap(WEEKDAYS[d.getDay()])}</span>
+      <span class="dnum">${d.getDate()} ${cap(MONTHS[d.getMonth()].slice(0,3))}</span></div>`;
+    h += appts.map(apptCard).join("");
+  }
+  return h;
+}
+
+function apptCard(a){
+  const left = prepLeft(a);
+  const pills = (a.prep || []).map(p => {
+    if(p.auto === "contractor" && !p.done){
+      const info = contractorCallInfo(a);
+      return `<span class="pill ${info.urgent?'solid-red':'amber'}">${icon('phone',12)} ${esc(info.text)}</span>`;
+    }
+    if(p.auto === "keys" && !p.done && (a.key_location === "Office" || a.key_location === "Contractor")){
+      if(a.key_location === "Office" && !computeKeyDeadline(a))
+        return `<span class="pill solid-red">${icon('key',11)} keys — no window left</span>`;
+      const doBy = prepDoBy(a, p);
+      if(doBy){
+        const od = doBy < new Date() && apptDateTime(a) > new Date();
+        return `<span class="pill ${od?'red':'amber'}">${icon('key',11)} keys by ${esc(fmtDeadline(doBy))}</span>`;
+      }
+    }
+    return `<span class="pill ${p.done?'green':'amber'}">${esc(shortLabel(p.label))} ${p.done?'✓':icon('alert',11)}</span>`;
+  }).join("");
+  return `<div class="card">
+    <div class="card-row">
+      <div class="card-main">
+        <div class="appt-time">${a.time ? fmtTime12(a.time) : "—"}</div>
+        <div class="card-title">${esc(a.title)}</div>
+        ${a.client_name ? `<div class="card-body">${esc(a.client_name)}</div>` : ""}
+        ${a.meetpoint_label ? `<div class="card-notes">${icon('pin',12)} ${esc(a.meetpoint_label)}</div>` : ""}
+        ${left ? `<div class="card-meta"><span class="pill amber">${icon('alert',12)} ${left} prep item${left>1?"s":""} left</span></div>` : ""}
+        ${pills ? `<div class="card-meta">${pills}</div>` : ""}
+      </div>
+      <button class="icon-btn" onclick="openApptDetail('${a.id}')" aria-label="Details">⋯</button>
+    </div>
+    ${a.meetpoint_link ? `<a class="btn-nav" href="${escAttr(a.meetpoint_link)}" target="_blank" rel="noopener">${icon('pin',18)} Navigate</a>` : ""}
+  </div>`;
+}
+function shortLabel(l){
+  return l.length > 26 ? l.slice(0,24) + "…" : l;
+}
+
+/* ---------- appointment detail modal ---------- */
+function openApptDetail(id){
+  const a = db.appointments.find(x => x.id === id);
+  if(!a) return;
+  let prepHtml = (a.prep || []).map(p => {
+    let sub = "";
+    if(p.auto === "contractor"){
+      const info = contractorCallInfo(a);
+      sub = `<div class="prep-sub ${info.urgent?'call-now':''}">${esc(info.text)} — so they can open the door` +
+        (a.contractor_phone ? ` · <a href="tel:${escAttr(a.contractor_phone)}">${icon('phone',11)} ${esc(a.contractor_name || "Call")} ${esc(a.contractor_phone)}</a>` : "") +
+        `</div>`;
+    } else if(!p.done){
+      if(p.auto === "keys" && !a.key_location){
+        sub = `<div class="prep-sub">set a key location (Edit) to get a pickup deadline</div>`;
+      } else if(p.auto === "keys" && a.key_location === "Office" && !computeKeyDeadline(a)){
+        sub = `<div class="prep-sub call-now">no office window left before this appointment — consider rescheduling</div>`;
+      } else {
+        const doBy = prepDoBy(a, p);
+        if(doBy && doBy.getTime() !== apptDateTime(a).getTime()){
+          let line = "by " + fmtDeadline(doBy);
+          if(p.auto === "keys" && a.key_location === "Office"){
+            const r = computeKeyDeadline(a);
+            if(r) line += " (" + keyDeadlineReason(a, r) + ")";
+          }
+          sub = `<div class="prep-sub ${doBy < new Date() ? 'call-now' : ''}">${esc(line)}</div>`;
+        }
+      }
+      if(!p.auto && !/floor ?plan|site ?plan/i.test(p.label)){
+        sub += `<div><select class="offset-sel" onchange="setPrepOffset('${a.id}','${p.id}',this.value)">
+          ${[["day_of","remind: day of"],["day_before","remind: day before"],["two_before","remind: 2 days before"],["office","remind: last office window"]]
+            .map(([v,l]) => `<option value="${v}" ${(p.offset||"day_of")===v?"selected":""}>${l}</option>`).join("")}
+        </select></div>`;
+      }
+    }
+    return `<div class="prep-item">
+      <button class="check ${p.done?'on':''}" onclick="togglePrep('${a.id}','${p.id}')" aria-label="Toggle">${p.done?'✓':''}</button>
+      <div class="plabel ${p.done?'struck':''}">${esc(p.label)}${sub}</div>
+      <button class="icon-btn" onclick="removePrep('${a.id}','${p.id}')" aria-label="Remove">✕</button>
+    </div>`;
+  }).join("") || `<div class="small-note">No prep items yet.</div>`;
+
+  const presetOpts = db.presets.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+
+  openModal(`
+    <h2>${esc(a.title)}</h2>
+    <div class="card-body">${fmtDateLong(a.date)} · ${fmtTime12(a.time)}</div>
+    ${a.client_name ? `<div class="card-notes">Client: ${esc(a.client_name)}${a.client_phone ? " · " + esc(a.client_phone) : ""}</div>` : ""}
+    ${a.notes ? `<div class="card-notes">${esc(a.notes)}</div>` : ""}
+    ${a.meetpoint_link ? `<a class="btn-nav" href="${escAttr(a.meetpoint_link)}" target="_blank" rel="noopener">${icon('pin',18)} Navigate${a.meetpoint_label ? " — " + esc(a.meetpoint_label) : ""}</a>` : ""}
+
+    <div class="section-label">Prep checklist</div>
+    ${prepHtml}
+    <div class="quick-add" style="margin-top:10px">
+      <input id="new-prep" placeholder="Add prep item…" onkeydown="if(event.key==='Enter')addPrepItem('${a.id}')">
+      <button class="btn btn-ghost" onclick="addPrepItem('${a.id}')">Add</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-ghost" onclick="applyViewingPrep('${a.id}')">+ Add viewing prep</button>
+      <button class="btn btn-ghost" onclick="savePreset('${a.id}')">Save as preset</button>
+    </div>
+    ${db.presets.length ? `<div class="field"><label>Apply saved preset</label>
+      <select id="preset-pick" onchange="applyPreset('${a.id}',this.value)">
+        <option value="">Choose…</option>${presetOpts}</select></div>` : ""}
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="openClientMessage('${a.id}')">${icon('mail',16)} Client message</button>
+      <button class="btn btn-outline" onclick="openRemindersModal('${a.id}')">${icon('bell',16)} Reminders</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="openApptForm('${a.id}')">Edit</button>
+      <button class="btn btn-danger-ghost" onclick="deleteAppt('${a.id}')">Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+function togglePrep(aid, pid){
+  const a = db.appointments.find(x => x.id === aid);
+  const p = a.prep.find(x => x.id === pid);
+  p.done = !p.done; save(); openApptDetail(aid); render();
+}
+function removePrep(aid, pid){
+  const a = db.appointments.find(x => x.id === aid);
+  a.prep = a.prep.filter(x => x.id !== pid);
+  if(!a.prep.some(x=>x.auto==="contractor") && a.key_location === "Contractor") a.key_location = "";
+  save(); openApptDetail(aid); render();
+}
+function addPrepItem(aid){
+  const inp = document.getElementById("new-prep");
+  const v = inp.value.trim(); if(!v) return;
+  const a = db.appointments.find(x => x.id === aid);
+  a.prep = a.prep || [];
+  a.prep.push({ id: uid(), label: v, done: false });
+  save(); openApptDetail(aid); render();
+}
+function applyViewingPrep(aid){
+  const a = db.appointments.find(x => x.id === aid);
+  addViewingPrep(a); save(); openApptDetail(aid); render();
+}
+function savePreset(aid){
+  const a = db.appointments.find(x => x.id === aid);
+  if(!(a.prep||[]).length){ toast("No prep items to save"); return; }
+  const name = prompt("Preset name (e.g. Handover prep):");
+  if(!name) return;
+  db.presets.push({ id: uid(), name: name.trim(), items: a.prep.map(p => p.label) });
+  save(); toast("Preset saved"); openApptDetail(aid);
+}
+function applyPreset(aid, pid){
+  if(!pid) return;
+  const a = db.appointments.find(x => x.id === aid);
+  const preset = db.presets.find(p => p.id === pid);
+  a.prep = a.prep || [];
+  for(const label of preset.items){
+    if(!a.prep.some(p => p.label === label))
+      a.prep.push({ id: uid(), label, done: false });
+  }
+  save(); openApptDetail(aid); render();
+}
+function deleteAppt(id){
+  if(!confirm("Delete this appointment?")) return;
+  db.appointments = db.appointments.filter(a => a.id !== id);
+  save(); closeModal(); render();
+}
+
+/* ---------- appointment form ---------- */
+function openApptForm(id, presetDate){
+  const a = id ? db.appointments.find(x => x.id === id) : null;
+  openModal(`
+    <h2>${a ? "Edit appointment" : "New appointment"}</h2>
+    <div class="field"><label>Title *</label>
+      <input id="f-title" value="${escAttr(a ? a.title : "")}" placeholder="Viewing — Tanah Jambu No. 12"></div>
+    <div class="field-row">
+      <div class="field"><label>Date *</label><input id="f-date" type="date" value="${a ? a.date : (presetDate || todayISO())}"></div>
+      <div class="field"><label>Time *</label><input id="f-time" type="time" value="${a ? a.time : ""}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Client name</label><input id="f-client" value="${escAttr(a ? a.client_name : "")}"></div>
+      <div class="field"><label>Client phone (WhatsApp)</label><input id="f-cphone" inputmode="tel" value="${escAttr(a ? a.client_phone : "")}"></div>
+    </div>
+    <div class="field"><label>Meet point label</label>
+      <input id="f-mlabel" value="${escAttr(a ? a.meetpoint_label : "")}" placeholder="Guard house, Kg Tanah Jambu"></div>
+    <div class="field"><label>Meet point link (Google Maps)</label>
+      <input id="f-mlink" inputmode="url" value="${escAttr(a ? a.meetpoint_link : "")}" placeholder="https://maps.app.goo.gl/…"></div>
+    <div class="field"><label>Key location</label>
+      <select id="f-keys" onchange="document.getElementById('contractor-fields').style.display=this.value==='Contractor'?'flex':'none'">
+        <option value="">—</option>
+        ${["With me","Office","Contractor"].map(k=>`<option ${a && a.key_location===k?"selected":""}>${k}</option>`).join("")}
+      </select></div>
+    <div class="field-row" id="contractor-fields" style="display:${a && a.key_location==="Contractor"?"flex":"none"}">
+      <div class="field"><label>Contractor name</label><input id="f-cname" value="${escAttr(a ? a.contractor_name : "")}"></div>
+      <div class="field"><label>Contractor phone</label><input id="f-cnum" inputmode="tel" value="${escAttr(a ? a.contractor_phone : "")}"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${esc(a ? a.notes : "")}</textarea></div>
+    ${!a ? `<div class="field"><label style="display:flex;align-items:center;gap:8px;font-size:.9rem">
+      <input type="checkbox" id="f-viewprep" checked style="width:20px;height:20px;min-height:0"> Add viewing prep checklist</label></div>` : ""}
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAppt(${a ? `'${a.id}'` : "null"})">${a ? "Save" : "Create"}</button>
+    </div>
+  `);
+}
+function saveAppt(id){
+  const g = x => document.getElementById(x).value.trim();
+  const title = g("f-title"), date = g("f-date"), time = g("f-time");
+  if(!title || !date || !time){ toast("Title, date and time are required"); return; }
+  let a;
+  if(id){ a = db.appointments.find(x => x.id === id); }
+  else { a = { id: uid(), prep: [] }; db.appointments.push(a); }
+  Object.assign(a, {
+    title, date, time,
+    client_name: g("f-client"), client_phone: g("f-cphone"),
+    meetpoint_label: g("f-mlabel"), meetpoint_link: g("f-mlink"),
+    key_location: g("f-keys"),
+    contractor_name: g("f-cname"), contractor_phone: g("f-cnum"),
+    notes: g("f-notes")
+  });
+  const vp = document.getElementById("f-viewprep");
+  if(vp && vp.checked) addViewingPrep(a); else syncContractorItem(a);
+  save(); closeModal();
+  // Show the appointment where it actually lives: jump to its week (Today only lists today's).
+  const isToday = a.date === todayISO();
+  state.tab = isToday ? "today" : "week";
+  state.weekOffset = isToday ? 0 :
+    Math.round((startOfWeek(fromISO(a.date)) - startOfWeek(new Date())) / 604800000);
+  render(); window.scrollTo(0, 0);
+  toast(id ? "Appointment saved" : "Appointment created");
+  warnKeyDeadline(a);
+  if(!id && (a.prep || []).length) offerCalendarReminders(a.id);
+}
+function warnKeyDeadline(a){
+  // creation/edit-time check: this is the moment to reschedule, not the day of
+  const k = (a.prep || []).find(p => p.auto === "keys" && !p.done);
+  if(!k || a.key_location !== "Office") return;
+  if(apptDateTime(a) <= new Date()) return;
+  const r = computeKeyDeadline(a);
+  if(!r){
+    alert("No office window remains before this appointment — keys can't be collected in time. Consider rescheduling.");
+  } else if(r.deadline < new Date()){
+    const nw = nextOfficeWindow(new Date());
+    let msg = "Key pickup deadline (" + fmtDeadline(r.deadline) + ") has already passed.";
+    if(nw) msg += " Next office window: " + fmtDeadline(nw.start) +
+      (nw.start > new Date(apptDateTime(a).getTime() - 3600000) ? " — after this appointment. Consider rescheduling." : ".");
+    alert(msg);
+  } else if(r.deadline.getTime() - Date.now() < 86400000){
+    alert("Heads up: key pickup deadline is " + fmtDeadline(r.deadline) + " (" + keyDeadlineReason(a, r) + ") — less than 24 hours away.");
+  }
+}
+function offerCalendarReminders(id){
+  openModal(`
+    <h2>Add reminders to calendar?</h2>
+    <div class="card-notes">The app can't send notifications on its own — add the prep deadlines and the appointment to your phone calendar so it nags you even when the app is closed.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Not now</button>
+      <button class="btn btn-primary" onclick="openRemindersModal('${id}')">${icon('bell',16)} Add reminders</button>
+    </div>`);
+}
+function setPrepOffset(aid, pid, val){
+  const a = db.appointments.find(x => x.id === aid);
+  const p = a.prep.find(x => x.id === pid);
+  p.offset = val; save(); openApptDetail(aid); render();
+}
+
+/* ---------- calendar reminders (layer 2) ---------- */
+function gcalDate(d){
+  return "" + d.getFullYear() + p2(d.getMonth()+1) + p2(d.getDate()) + "T" + p2(d.getHours()) + p2(d.getMinutes()) + "00";
+}
+function gcalLink(ev){
+  const end = new Date(ev.start.getTime() + (ev.mins || 30) * 60000);
+  let u = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(ev.title) +
+    "&dates=" + gcalDate(ev.start) + "/" + gcalDate(end);
+  if(ev.details) u += "&details=" + encodeURIComponent(ev.details);
+  if(ev.location) u += "&location=" + encodeURIComponent(ev.location);
+  return u;
+}
+function reminderEvents(a){
+  const appt = apptDateTime(a);
+  const dn = cap(WEEKDAYS[appt.getDay()].slice(0,3));
+  const evs = [];
+  for(const p of (a.prep || [])){
+    if(p.done) continue;
+    if(p.auto === "keys" && a.key_location === "Office"){
+      const r = computeKeyDeadline(a);
+      if(!r) continue;
+      let start = new Date(r.deadline.getTime() - 7200000);   // ~2 h margin inside the window
+      if(start < r.window.start) start = r.window.start;
+      evs.push({
+        title: "Get keys before " + fmtTime12(fmtHM(r.deadline)) + " " + cap(WEEKDAYS[r.deadline.getDay()].slice(0,3)) +
+          " — " + a.title + " " + dn + " (" + keyDeadlineReason(a, r) + ")",
+        start, mins: 30,
+        details: "Key pickup deadline for " + a.title + " on " + fmtDateLong(a.date) + " " + fmtTime12(a.time) + "."
+      });
+    } else if(p.auto === "keys" && a.key_location === "Contractor"){
+      const s = prepDoBy(a, p); s.setHours(10,0,0,0);
+      evs.push({
+        title: "Confirm keys with contractor" + (a.contractor_name ? " " + a.contractor_name : "") + " — " + a.title + " " + dn,
+        start: s, mins: 30, details: a.contractor_phone || ""
+      });
+    } else if(p.auto === "contractor"){
+      evs.push({
+        title: "Call contractor" + (a.contractor_name ? " " + a.contractor_name : "") + " — " + a.title + " " + fmtTime12(a.time),
+        start: new Date(appt.getTime() - 3600000), mins: 15, details: a.contractor_phone || ""
+      });
+    } else {
+      const d = prepDoBy(a, p);
+      if(!d) continue;
+      let s = new Date(d);
+      if(s.getHours() === 18) s.setHours(10,0,0,0);                                    // day-before items: 10 AM
+      else if(s.getTime() === appt.getTime()) s = new Date(appt.getTime() - 7200000);  // day-of items: 2 h before
+      evs.push({ title: p.label + " — " + a.title + " " + dn, start: s, mins: 30, details: "" });
+    }
+  }
+  evs.push({
+    title: a.title + (a.client_name ? " — " + a.client_name : ""),
+    start: appt, mins: 60,
+    details: a.meetpoint_link || "", location: a.meetpoint_label || ""
+  });
+  return evs;
+}
+function openRemindersModal(id){
+  const a = db.appointments.find(x => x.id === id);
+  const evs = reminderEvents(a);
+  openModal(`
+    <h2>Calendar reminders</h2>
+    <div class="card-notes" style="margin-bottom:12px">Each link opens Google Calendar prefilled — one tap to save. The event title carries the deadline so the notification explains itself.</div>
+    ${evs.map(ev => `<a class="btn btn-outline btn-block" style="margin-bottom:8px;justify-content:flex-start;text-align:left;min-height:52px" target="_blank" rel="noopener" href="${escAttr(gcalLink(ev))}">
+      ${icon('bell',15)}<span style="font-weight:600;font-size:.88rem;line-height:1.35">${esc(ev.title.length > 52 ? ev.title.slice(0,50) + "…" : ev.title)}<br>
+      <span style="color:var(--muted);font-size:.78rem;font-weight:600">${esc(fmtDeadline(ev.start))}</span></span></a>`).join("")}
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="openApptDetail('${a.id}')">Back</button></div>`);
+}
+
+/* ---------- client message modal ---------- */
+function openClientMessage(id){
+  const a = db.appointments.find(x => x.id === id);
+  const msg = generateClientMessage(a);
+  const wa = waLink(a.client_phone, msg);
+  openModal(`
+    <h2>Client message</h2>
+    <textarea class="msg-preview" id="cm-text">${esc(msg)}</textarea>
+    <div class="small-note">Date is auto-checked: ${a.date ? esc(fmtDateLong(a.date)) : ""}. Edit above before sending if needed.</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="copyClientMessage()">${icon('copy',16)} Copy</button>
+      ${wa ? `<button class="btn btn-primary" onclick="sendClientMessage('${a.id}')">${icon('message',16)} Send via WhatsApp</button>`
+           : `<button class="btn btn-ghost" onclick="toast('No client phone saved — add it in Edit')">${icon('message',16)} No number saved</button>`}
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="openApptDetail('${a.id}')">Back</button></div>
+  `);
+}
+function copyClientMessage(){
+  const t = document.getElementById("cm-text").value;
+  navigator.clipboard.writeText(t).then(()=>toast("Copied"), ()=>{
+    const ta = document.getElementById("cm-text"); ta.select(); document.execCommand("copy"); toast("Copied");
+  });
+}
+function sendClientMessage(id){
+  const a = db.appointments.find(x => x.id === id);
+  const t = document.getElementById("cm-text").value;
+  const url = waLink(a.client_phone, t);
+  if(url) window.open(url, "_blank");
+}
+
+/* ---------- paste message ---------- */
+function openPasteModal(){
+  openModal(`
+    <h2>Paste client message</h2>
+    <div class="field"><textarea id="paste-text" style="min-height:160px"
+      placeholder="Name: Iqah&#10;Meeting Details&#10;Date: 20 July, Monday&#10;Time: 4:30 PM&#10;Location: https://maps.app.goo.gl/…&#10;Property: No. 12, Kg Tanah Jambu"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="runParse()">Extract details</button>
+    </div>
+  `);
+}
+function runParse(){
+  const text = document.getElementById("paste-text").value;
+  const p = parseClientMessage(text);
+  const title = p.property ? "Viewing — " + p.property : (p.client_name ? "Meeting — " + p.client_name : "");
+  openModal(`
+    <h2>Confirm appointment</h2>
+    ${p.warnings.map(w => `<div class="warn-box">${icon('alert',14)} ${esc(w)}</div>`).join("")}
+    <div class="field"><label>Title</label><input id="f-title" value="${escAttr(title)}"></div>
+    <div class="field-row">
+      <div class="field"><label>Date</label><input id="f-date" type="date" value="${p.date}"></div>
+      <div class="field"><label>Time</label><input id="f-time" type="time" value="${p.time}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Client name</label><input id="f-client" value="${escAttr(p.client_name)}"></div>
+      <div class="field"><label>Client phone (WhatsApp)</label><input id="f-cphone" inputmode="tel" value=""></div>
+    </div>
+    <div class="field"><label>Meet point label</label><input id="f-mlabel" value="${escAttr(p.property)}"></div>
+    <div class="field"><label>Meet point link</label><input id="f-mlink" value="${escAttr(p.meetpoint_link)}"></div>
+    <div class="field"><label>Key location</label>
+      <select id="f-keys" onchange="document.getElementById('contractor-fields').style.display=this.value==='Contractor'?'flex':'none'">
+        <option value="">—</option><option>With me</option><option>Office</option><option>Contractor</option>
+      </select></div>
+    <div class="field-row" id="contractor-fields" style="display:none">
+      <div class="field"><label>Contractor name</label><input id="f-cname" value=""></div>
+      <div class="field"><label>Contractor phone</label><input id="f-cnum" inputmode="tel" value=""></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f-notes"></textarea></div>
+    <input type="checkbox" id="f-viewprep" checked hidden>
+    <div class="small-note">Viewing prep checklist (floor plans / keys / contractor call) is attached automatically.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="openPasteModal()">Back</button>
+      <button class="btn btn-primary" onclick="saveAppt(null)">Create appointment</button>
+    </div>
+  `);
+}
+
+/* ============================================================
+   TO-DO
+   ============================================================ */
+function viewTodo(){
+  const open = db.todos.filter(t => !t.done);
+  const done = db.todos.filter(t => t.done);
+  const prio = { High: 0, Normal: 1, Low: 2 };
+  open.sort((a,b) => {
+    const ao = isOverdue(a.due_date) ? 0 : 1, bo = isOverdue(b.due_date) ? 0 : 1;
+    if(ao !== bo) return ao - bo;
+    if(!!a.due_date !== !!b.due_date) return a.due_date ? -1 : 1;
+    if(a.due_date !== b.due_date) return (a.due_date||"").localeCompare(b.due_date||"");
+    return (prio[a.priority] ?? 1) - (prio[b.priority] ?? 1);
+  });
+  let h = `<div class="screen-title">To-Do</div>
+    <div class="quick-add">
+      <input id="todo-quick" placeholder="Type a task, press Enter…" onkeydown="if(event.key==='Enter')quickAddTodo()">
+      <button class="btn btn-primary" onclick="quickAddTodo()">Add</button>
+    </div>`;
+  h += open.length ? open.map(todoCard).join("")
+    : `<div class="empty"><p>All clear — nothing to do.</p></div>`;
+  if(done.length){
+    h += `<div class="section-label">Done (${done.length})
+        <button class="btn btn-ghost" style="min-height:34px;padding:4px 12px;margin-left:8px;font-size:.8rem"
+          onclick="clearCompleted()">Clear completed</button></div>`;
+    h += done.map(todoCard).join("");
+  }
+  return h;
+}
+function todoCard(t){
+  const od = !t.done && isOverdue(t.due_date);
+  return `<div class="card ${t.done?'muted-card':''}" id="card-${t.id}">
+    <div class="card-row">
+      <button class="check-hit" onclick="toggleTodo('${t.id}')" aria-label="Toggle done">
+        <span class="check ${t.done?'on':''}">${t.done?'✓':''}</span></button>
+      <div class="card-main">
+        <div class="card-title ${t.done?'struck':''}">${esc(t.title)}</div>
+        ${t.notes ? `<div class="card-notes">${esc(t.notes)}</div>` : ""}
+        <div class="card-meta">
+          ${t.due_date ? `<span class="pill ${od?'red':'grey'}">${od?icon('alert',11)+' ':''}${fmtDateShort(t.due_date)}</span>` : ""}
+          ${t.priority === "High" ? `<span class="pill red">High</span>` : ""}
+          ${t.priority === "Low" ? `<span class="pill grey">Low</span>` : ""}
+        </div>
+      </div>
+      <button class="icon-btn" onclick="openTodoForm('${t.id}')" aria-label="Edit">${icon('edit',15)}</button>
+    </div>
+  </div>`;
+}
+function quickAddTodo(){
+  const inp = document.getElementById("todo-quick");
+  const v = inp.value.trim(); if(!v) return;
+  db.todos.unshift({ id: uid(), title: v, due_date: "", priority: "Normal", notes: "", done: false });
+  save(); render();
+  const again = document.getElementById("todo-quick");
+  if(again) again.focus();
+}
+function toggleTodo(id){
+  const t = db.todos.find(x => x.id === id);
+  if(!t.done){
+    const el = document.getElementById("card-" + id);
+    if(el){ el.classList.add("completing");
+      setTimeout(()=>{ t.done = true; save(); render(); }, 320); return; }
+  }
+  t.done = !t.done; save(); render();
+}
+function clearCompleted(){
+  db.todos = db.todos.filter(t => !t.done);
+  save(); render();
+}
+function openTodoForm(id){
+  const t = id ? db.todos.find(x => x.id === id) : null;
+  openModal(`
+    <h2>${t ? "Edit task" : "New task"}</h2>
+    <div class="field"><label>Title *</label><input id="f-title" value="${escAttr(t ? t.title : "")}"></div>
+    <div class="field-row">
+      <div class="field"><label>Due date</label><input id="f-due" type="date" value="${t ? t.due_date : ""}"></div>
+      <div class="field"><label>Priority</label>
+        <select id="f-prio">${["High","Normal","Low"].map(p=>`<option ${t && t.priority===p ? "selected" : (!t && p==="Normal" ? "selected" : "")}>${p}</option>`).join("")}</select></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${esc(t ? t.notes : "")}</textarea></div>
+    <div class="modal-actions">
+      ${t ? `<button class="btn btn-danger-ghost" onclick="deleteTodo('${t.id}')">Delete</button>` : `<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`}
+      <button class="btn btn-primary" onclick="saveTodo(${t ? `'${t.id}'` : "null"})">${t ? "Save" : "Add"}</button>
+    </div>
+  `);
+}
+function saveTodo(id){
+  const g = x => document.getElementById(x).value.trim();
+  const title = g("f-title");
+  if(!title){ toast("Title is required"); return; }
+  if(id){
+    const t = db.todos.find(x => x.id === id);
+    Object.assign(t, { title, due_date: g("f-due"), priority: g("f-prio"), notes: g("f-notes") });
+  } else {
+    db.todos.unshift({ id: uid(), title, due_date: g("f-due"), priority: g("f-prio"), notes: g("f-notes"), done: false });
+  }
+  save(); closeModal(); render();
+}
+function deleteTodo(id){
+  if(!confirm("Delete this task?")) return;
+  db.todos = db.todos.filter(t => t.id !== id);
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   FOLLOW-UPS
+   ============================================================ */
+const FUP_STATUSES = ["Pending","Waiting on client","Waiting on bank","Done"];
+const CHANNELS = ["WhatsApp","Call","Email","In person"];
+const CH_ICON = { WhatsApp:"message", Call:"phone", Email:"mail", "In person":"user" };
+
+function viewFollowups(){
+  const open = db.followups.filter(f => f.status !== "Done");
+  const done = db.followups.filter(f => f.status === "Done");
+  open.sort((a,b) => {
+    const ao = isOverdue(a.due_date) ? 0 : 1, bo = isOverdue(b.due_date) ? 0 : 1;
+    if(ao !== bo) return ao - bo;
+    if(!!a.due_date !== !!b.due_date) return a.due_date ? -1 : 1;
+    return (a.due_date||"").localeCompare(b.due_date||"");
+  });
+  let h = `<div class="screen-title">Follow-Ups</div>
+    <div class="toolbar"><button class="btn btn-primary" onclick="openFupForm()">+ Follow-up</button></div>`;
+  h += open.length ? open.map(followupCard).join("")
+    : `<div class="empty"><p>No open follow-ups.</p>
+        <button class="btn btn-ghost" onclick="openFupForm()">+ Add follow-up</button></div>`;
+  if(done.length){
+    h += `<div class="section-label">Done (${done.length})</div>` + done.map(followupCard).join("");
+  }
+  return h;
+}
+function followupCard(f){
+  const od = f.status !== "Done" && isOverdue(f.due_date);
+  const waiting = f.status === "Waiting on client" || f.status === "Waiting on bank";
+  const wa = f.channel === "WhatsApp" ? waLink(f.phone) : null;
+  return `<div class="card ${waiting || f.status==="Done" ? "muted-card" : ""}">
+    <div class="card-row">
+      <div class="card-main">
+        <div class="card-title">${icon(CH_ICON[f.channel] || "message", 15)} ${esc(f.client_name)}</div>
+        <div class="card-body">${esc(f.follow_up_about)}</div>
+        ${f.notes ? `<div class="card-notes">${esc(f.notes)}</div>` : ""}
+        <div class="card-meta">
+          ${f.due_date ? `<span class="pill ${od?'red':'grey'}">${od?icon('alert',11)+' ':''}Due ${fmtDateShort(f.due_date)}</span>` : ""}
+          ${waiting ? `<span class="pill grey">${esc(f.status)}</span>` : ""}
+          ${f.status === "Done" ? `<span class="pill green">Done ✓</span>` : ""}
+          ${f.last_contacted ? `<span class="pill grey">Last: ${fmtDateShort(f.last_contacted)}</span>` : ""}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        ${wa && f.status!=="Done" ? `<a class="icon-btn" href="${escAttr(wa)}" target="_blank" rel="noopener" aria-label="Open WhatsApp" style="text-decoration:none">${icon('message',18)}</a>` : ""}
+        ${f.status!=="Done" ? `<button class="icon-btn" onclick="markFupDone('${f.id}')" aria-label="Mark done">✓</button>` : ""}
+        <button class="icon-btn" onclick="openFupForm('${f.id}')" aria-label="Edit">${icon('edit',15)}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function markFupDone(id){
+  const f = db.followups.find(x => x.id === id);
+  f.status = "Done"; save(); render();
+  setTimeout(()=>{
+    if(confirm("Create next follow-up for " + f.client_name + "?"))
+      openFupForm(null, { client_name: f.client_name, phone: f.phone, channel: f.channel });
+  }, 60);
+}
+function openFupForm(id, prefill){
+  const f = id ? db.followups.find(x => x.id === id) : null;
+  const p = prefill || {};
+  openModal(`
+    <h2>${f ? "Edit follow-up" : "New follow-up"}</h2>
+    <div class="field-row">
+      <div class="field"><label>Client name *</label><input id="f-client" value="${escAttr(f ? f.client_name : (p.client_name||""))}"></div>
+      <div class="field"><label>Phone (for WhatsApp)</label><input id="f-phone" inputmode="tel" value="${escAttr(f ? f.phone : (p.phone||""))}"></div>
+    </div>
+    <div class="field"><label>Follow up about *</label>
+      <input id="f-about" value="${escAttr(f ? f.follow_up_about : "")}" placeholder="LOI status with BIBD"></div>
+    <div class="field-row">
+      <div class="field"><label>Channel</label>
+        <select id="f-channel">${CHANNELS.map(c=>`<option ${((f&&f.channel)||p.channel||"WhatsApp")===c?"selected":""}>${c}</option>`).join("")}</select></div>
+      <div class="field"><label>Status</label>
+        <select id="f-status">${FUP_STATUSES.map(s=>`<option ${((f&&f.status)||"Pending")===s?"selected":""}>${s}</option>`).join("")}</select></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Due date</label><input id="f-due" type="date" value="${f ? f.due_date : ""}"></div>
+      <div class="field"><label>Last contacted</label><input id="f-last" type="date" value="${f ? f.last_contacted : ""}"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${esc(f ? f.notes : "")}</textarea></div>
+    <div class="modal-actions">
+      ${f ? `<button class="btn btn-danger-ghost" onclick="deleteFup('${f.id}')">Delete</button>` : `<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`}
+      <button class="btn btn-primary" onclick="saveFup(${f ? `'${f.id}'` : "null"})">${f ? "Save" : "Add"}</button>
+    </div>
+  `);
+}
+function saveFup(id){
+  const g = x => document.getElementById(x).value.trim();
+  const client = g("f-client"), about = g("f-about");
+  if(!client || !about){ toast("Client name and follow-up subject are required"); return; }
+  const data = {
+    client_name: client, phone: g("f-phone"), follow_up_about: about,
+    channel: g("f-channel"), status: g("f-status"),
+    due_date: g("f-due"), last_contacted: g("f-last"), notes: g("f-notes")
+  };
+  if(id) Object.assign(db.followups.find(x => x.id === id), data);
+  else db.followups.unshift(Object.assign({ id: uid() }, data));
+  save(); closeModal(); render();
+}
+function deleteFup(id){
+  if(!confirm("Delete this follow-up?")) return;
+  db.followups = db.followups.filter(f => f.id !== id);
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   CUSTOM LISTS
+   ============================================================ */
+function viewLists(){
+  const active = db.lists.filter(l => !l.archived);
+  const archived = db.lists.filter(l => l.archived);
+  let h = `<div class="screen-title">Lists</div>
+    <div class="toolbar"><button class="btn btn-primary" onclick="openListForm()">+ New List</button></div>`;
+  h += active.length ? active.map((l,i) => listCard(l, i, active.length)).join("")
+    : `<div class="empty"><p>No custom lists yet.</p>
+        <button class="btn btn-ghost" onclick="openListForm()">+ New List</button></div>`;
+  if(archived.length){
+    h += `<div class="section-label">Archived</div>` + archived.map(l => `
+      <div class="card muted-card"><div class="card-row">
+        <div class="card-main"><div class="card-title">${esc(l.name)}</div>
+          <div class="card-notes">${l.items.length} item${l.items.length!==1?"s":""} · ${l.type === "tracker" ? "Tracker" : "Checklist"}</div></div>
+        <button class="icon-btn" onclick="unarchiveList('${l.id}')" aria-label="Restore" title="Restore">${icon('restore',17)}</button>
+      </div></div>`).join("");
+  }
+  return h;
+}
+function listCard(l, idx, total){
+  const openCount = l.type === "tracker"
+    ? l.items.filter(i => i.status !== "Done").length
+    : l.items.filter(i => !i.done).length;
+  return `<div class="card"><div class="card-row">
+    <button class="list-open-btn card-main" onclick="state.openList='${l.id}';render()">
+      <div class="card-title">${esc(l.name)}</div>
+      <div class="card-meta">
+        <span class="pill">${l.type === "tracker" ? "Tracker" : "Checklist"}</span>
+        <span class="pill grey">${openCount} open</span>
+      </div>
+    </button>
+    <div style="display:flex;flex-direction:column">
+      <button class="icon-btn" onclick="moveList('${l.id}',-1)" ${idx===0?"disabled style='opacity:.3'":""} aria-label="Move up">↑</button>
+      <button class="icon-btn" onclick="moveList('${l.id}',1)" ${idx===total-1?"disabled style='opacity:.3'":""} aria-label="Move down">↓</button>
+    </div>
+  </div></div>`;
+}
+function openListForm(){
+  openModal(`
+    <h2>New list</h2>
+    <div class="field"><label>Name *</label><input id="f-lname" placeholder="e.g. Open house prep"></div>
+    <div class="field"><label>Type</label>
+      <select id="f-ltype">
+        <option value="checklist">Simple checklist (like To-Do)</option>
+        <option value="tracker">Tracker (status + date + notes)</option>
+      </select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createList()">Create</button>
+    </div>
+  `);
+}
+function createList(){
+  const name = document.getElementById("f-lname").value.trim();
+  if(!name){ toast("Name is required"); return; }
+  const l = { id: uid(), name, type: document.getElementById("f-ltype").value, archived: false, items: [] };
+  db.lists.push(l); save(); closeModal();
+  state.openList = l.id; render();
+}
+function moveList(id, dir){
+  const act = db.lists.filter(l => !l.archived);
+  const i = act.findIndex(l => l.id === id);
+  const j = i + dir;
+  if(j < 0 || j >= act.length) return;
+  const gi = db.lists.indexOf(act[i]), gj = db.lists.indexOf(act[j]);
+  [db.lists[gi], db.lists[gj]] = [db.lists[gj], db.lists[gi]];
+  save(); render();
+}
+function archiveList(id){
+  const l = db.lists.find(x => x.id === id);
+  l.archived = true; state.openList = null; save(); render();
+  toast("Archived — recoverable from Lists");
+}
+function unarchiveList(id){
+  db.lists.find(x => x.id === id).archived = false; save(); render();
+}
+function renameList(id){
+  const l = db.lists.find(x => x.id === id);
+  const name = prompt("Rename list:", l.name);
+  if(name && name.trim()){ l.name = name.trim(); save(); render(); }
+}
+
+function viewListDetail(id){
+  const l = db.lists.find(x => x.id === id);
+  if(!l){ state.openList = null; return viewLists(); }
+  let h = `<div class="toolbar">
+      <button class="btn btn-ghost" onclick="state.openList=null;render()">← Lists</button>
+      <button class="btn btn-ghost" onclick="renameList('${l.id}')">Rename</button>
+      <button class="btn btn-danger-ghost" onclick="archiveList('${l.id}')">Archive</button>
+    </div>
+    <div class="screen-title">${esc(l.name)}</div>
+    <div class="screen-sub">${l.type === "tracker" ? "Tracker" : "Checklist"}</div>`;
+
+  if(l.type === "checklist"){
+    h += `<div class="quick-add">
+      <input id="li-quick" placeholder="Add item, press Enter…" onkeydown="if(event.key==='Enter')quickAddListItem('${l.id}')">
+      <button class="btn btn-primary" onclick="quickAddListItem('${l.id}')">Add</button></div>`;
+    const open = l.items.filter(i => !i.done), done = l.items.filter(i => i.done);
+    h += open.length ? open.map(i => checklistItemCard(l, i)).join("")
+      : `<div class="empty"><p>Nothing here yet — add the first item above.</p></div>`;
+    if(done.length){
+      h += `<div class="section-label">Done (${done.length})
+        <button class="btn btn-ghost" style="min-height:34px;padding:4px 12px;margin-left:8px;font-size:.8rem"
+          onclick="clearListDone('${l.id}')">Clear completed</button></div>`;
+      h += done.map(i => checklistItemCard(l, i)).join("");
+    }
+  } else {
+    h += `<div class="toolbar"><button class="btn btn-primary" onclick="openTrackerForm('${l.id}')">+ Item</button></div>`;
+    const open = l.items.filter(i => i.status !== "Done"), done = l.items.filter(i => i.status === "Done");
+    open.sort((a,b) => {
+      const ao = isOverdue(a.date) ? 0 : 1, bo = isOverdue(b.date) ? 0 : 1;
+      if(ao !== bo) return ao - bo;
+      if(!!a.date !== !!b.date) return a.date ? -1 : 1;
+      return (a.date||"").localeCompare(b.date||"");
+    });
+    h += open.length ? open.map(i => trackerItemCard(l, i)).join("")
+      : `<div class="empty"><p>Nothing tracked yet.</p>
+          <button class="btn btn-ghost" onclick="openTrackerForm('${l.id}')">+ Add item</button></div>`;
+    if(done.length) h += `<div class="section-label">Done (${done.length})</div>` + done.map(i => trackerItemCard(l, i)).join("");
+  }
+  return h;
+}
+function checklistItemCard(l, i){
+  return `<div class="card ${i.done?'muted-card':''}" id="card-${i.id}">
+    <div class="card-row">
+      <button class="check-hit" onclick="toggleListItem('${l.id}','${i.id}')" aria-label="Toggle">
+        <span class="check ${i.done?'on':''}">${i.done?'✓':''}</span></button>
+      <div class="card-main"><div class="card-title ${i.done?'struck':''}">${esc(i.title)}</div></div>
+      <button class="icon-btn" onclick="deleteListItem('${l.id}','${i.id}')" aria-label="Delete">✕</button>
+    </div></div>`;
+}
+function trackerItemCard(l, i){
+  const od = i.status !== "Done" && isOverdue(i.date);
+  const waiting = i.status === "Waiting";
+  return `<div class="card ${waiting || i.status==="Done" ? "muted-card" : ""}">
+    <div class="card-row">
+      <div class="card-main">
+        <div class="card-title">${esc(i.title)}</div>
+        ${i.notes ? `<div class="card-notes">${esc(i.notes)}</div>` : ""}
+        <div class="card-meta">
+          ${i.date ? `<span class="pill ${od?'red':'grey'}">${od?icon('alert',11)+' ':''}${fmtDateShort(i.date)}</span>` : ""}
+          <span class="pill ${i.status==="Done"?"green":waiting?"grey":""}">${esc(i.status)}${i.status==="Done"?" ✓":""}</span>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="openTrackerForm('${l.id}','${i.id}')" aria-label="Edit">${icon('edit',15)}</button>
+    </div></div>`;
+}
+function quickAddListItem(lid){
+  const inp = document.getElementById("li-quick");
+  const v = inp.value.trim(); if(!v) return;
+  const l = db.lists.find(x => x.id === lid);
+  l.items.unshift({ id: uid(), title: v, done: false });
+  save(); render();
+  const again = document.getElementById("li-quick");
+  if(again) again.focus();
+}
+function toggleListItem(lid, iid){
+  const l = db.lists.find(x => x.id === lid);
+  const i = l.items.find(x => x.id === iid);
+  if(!i.done){
+    const el = document.getElementById("card-" + iid);
+    if(el){ el.classList.add("completing");
+      setTimeout(()=>{ i.done = true; save(); render(); }, 320); return; }
+  }
+  i.done = !i.done; save(); render();
+}
+function deleteListItem(lid, iid){
+  const l = db.lists.find(x => x.id === lid);
+  l.items = l.items.filter(x => x.id !== iid);
+  save(); render();
+}
+function clearListDone(lid){
+  const l = db.lists.find(x => x.id === lid);
+  l.items = l.items.filter(i => !i.done);
+  save(); render();
+}
+function openTrackerForm(lid, iid){
+  const l = db.lists.find(x => x.id === lid);
+  const i = iid ? l.items.find(x => x.id === iid) : null;
+  openModal(`
+    <h2>${i ? "Edit item" : "New item"}</h2>
+    <div class="field"><label>Title *</label><input id="f-title" value="${escAttr(i ? i.title : "")}"></div>
+    <div class="field-row">
+      <div class="field"><label>Status</label>
+        <select id="f-status">${["Pending","Waiting","Done"].map(s=>`<option ${((i&&i.status)||"Pending")===s?"selected":""}>${s}</option>`).join("")}</select></div>
+      <div class="field"><label>Date</label><input id="f-date" type="date" value="${i ? (i.date||"") : ""}"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${esc(i ? i.notes : "")}</textarea></div>
+    <div class="modal-actions">
+      ${i ? `<button class="btn btn-danger-ghost" onclick="deleteListItem('${lid}','${iid}');closeModal()">Delete</button>` : `<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`}
+      <button class="btn btn-primary" onclick="saveTrackerItem('${lid}',${i ? `'${iid}'` : "null"})">${i ? "Save" : "Add"}</button>
+    </div>
+  `);
+}
+function saveTrackerItem(lid, iid){
+  const g = x => document.getElementById(x).value.trim();
+  const title = g("f-title");
+  if(!title){ toast("Title is required"); return; }
+  const l = db.lists.find(x => x.id === lid);
+  const data = { title, status: g("f-status"), date: g("f-date"), notes: g("f-notes") };
+  if(iid) Object.assign(l.items.find(x => x.id === iid), data);
+  else l.items.unshift(Object.assign({ id: uid() }, data));
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function viewSettings(){
+  return `<div class="screen-title">Settings</div>
+    <div class="card">
+      <div class="card-title">Appearance</div>
+      <div class="field" style="margin-top:10px"><label>Theme</label>
+        <select onchange="db.settings.theme=this.value;save();applyTheme()">
+          ${[["auto","Auto (follow phone)"],["light","Light"],["dark","Dark"]].map(([v,l]) =>
+            `<option value="${v}" ${db.settings.theme===v?"selected":""}>${l}</option>`).join("")}
+        </select></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Developer office hours</div>
+      <div class="field-row" style="margin-top:10px">
+        <div class="field"><label>Opens</label><input type="time" value="${officeCfg().open}" onchange="setOffice('open',this.value)"></div>
+        <div class="field"><label>Mon–Fri closes</label><input type="time" value="${officeCfg().close}" onchange="setOffice('close',this.value)"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Fri break from</label><input type="time" value="${officeCfg().friBreakStart}" onchange="setOffice('friBreakStart',this.value)"></div>
+        <div class="field"><label>Fri break until</label><input type="time" value="${officeCfg().friBreakEnd}" onchange="setOffice('friBreakEnd',this.value)"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Sat closes (half day)</label><input type="time" value="${officeCfg().satClose}" onchange="setOffice('satClose',this.value)"></div>
+        <div class="field"><label>Sun</label><input value="Closed" disabled></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px">
+        <input type="checkbox" style="width:20px;height:20px;min-height:0" ${db.settings.keyDayBefore !== false ? "checked" : ""}
+          onchange="db.settings.keyDayBefore=this.checked;save();render();toast('Preference saved')">
+        Collect office keys at least a day before the viewing</label>
+    </div>
+    <div class="card">
+      <div class="card-title">Leader WhatsApp number</div>
+      <div class="field" style="margin-top:10px">
+        <input id="set-leader" inputmode="tel" placeholder="e.g. 8123456" value="${escAttr(db.settings.leader_phone || "")}"
+          onchange="db.settings.leader_phone=this.value.trim();save();toast('Leader number saved')"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Client message template</div>
+      <div class="field" style="margin-top:10px">
+        <textarea id="set-template" style="min-height:150px">${esc(db.settings.messageTemplate)}</textarea></div>
+      <div class="toolbar" style="margin-bottom:0">
+        <button class="btn btn-primary" onclick="saveTemplate()">Save template</button>
+        <button class="btn btn-ghost" onclick="resetTemplate()">Reset to default</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Backup</div>
+      <div class="toolbar" style="margin:10px 0 0">
+        <button class="btn btn-primary" onclick="exportData()">${icon('download',16)} Export JSON</button>
+        <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">${icon('upload',16)} Import JSON</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden onchange="importData(this)">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Saved prep presets</div>
+      ${db.presets.length ? db.presets.map(p => `
+        <div class="prep-item"><div class="plabel"><strong>${esc(p.name)}</strong>
+          <div class="prep-sub">${p.items.map(esc).join(" · ")}</div></div>
+          <button class="icon-btn" onclick="deletePreset('${p.id}')" aria-label="Delete">✕</button></div>`).join("")
+        : `<div class="card-notes">None yet.</div>`}
+    </div>
+    <button class="btn btn-outline btn-block" onclick="go('help')">${icon('book',16)} How to use this app</button>
+    <div class="small-note" style="text-align:center;margin-top:20px">Work Hub · private, offline-first, no account</div>`;
+}
+
+/* ============================================================
+   HELP / HOW TO USE
+   ============================================================ */
+function viewHelp(){
+  return `<div class="toolbar">
+      <button class="btn btn-ghost" onclick="go('settings')">← Settings</button>
+    </div>
+    <div class="screen-title">How to use</div>
+    <div class="card">
+      <div class="card-title">Today &amp; Week</div>
+      <div class="card-notes">Today is the landing screen: today's appointments plus anything overdue. Week shows Monday–Sunday; use ← → to move between weeks. The Navigate button on an appointment opens Google Maps directly.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Paste message → appointment</div>
+      <div class="card-notes">Tap the clipboard icon, paste your outgoing WhatsApp confirmation (the "Name: / Date: / Time: / Location: / Property:" format), and the app extracts everything into an editable confirmation card. It even warns you if the weekday doesn't match the date. The viewing prep checklist is attached automatically.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Prep checklists &amp; keys</div>
+      <div class="card-notes">Every appointment can carry prep items — "Add viewing prep" gives you floor plans + keys in one tap. If keys are with a contractor, a "call contractor 1 hour before" item appears with the computed call time and a tap-to-call link; it turns into a red "Call now" inside the final hour. Any checklist can be saved as a reusable preset.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Client message</div>
+      <div class="card-notes">From any appointment's details, "Client message" fills your template with that appointment's info — copy it or send via WhatsApp if the client's number is saved. The template lives in Settings; placeholders are {client_name}, {date}, {time}, {maps_link}, {property}. A line whose value is empty is left out of the message.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Leader summary</div>
+      <div class="card-notes">Tap the send icon on Today or Week to generate this week's digest — open follow-ups plus each day's appointments with key arrangements — ready to copy or send straight to your leader's WhatsApp (save their number in Settings once). "Other range / options…" lets you pick different dates or include waiting-status follow-ups. It never changes your data.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Follow-Ups &amp; Lists</div>
+      <div class="card-notes">Follow-ups sort overdue-first; "Waiting on client/bank" items are dimmed. Marking one done offers to create the next follow-up for that client. Under Lists you can add unlimited checklists or trackers; archived lists are recoverable, never deleted.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Backup &amp; your data</div>
+      <div class="card-notes">Everything is stored privately in this browser — no account, no server. Clearing browser data wipes the app, so export a JSON backup from Settings now and then. Import restores it fully.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Prep deadlines &amp; office hours</div>
+      <div class="card-notes">Key pickups and prep items get a "do by" time worked backwards from the developer office hours in Settings (Sat half day, Sun closed, Fri prayer break). By default key pickup is planned at least a day before the viewing — turn "Collect office keys at least a day before" off in Settings if same-day pickup is fine. Anything due today — even for a future appointment — shows in "Prep due today" on the Today screen, overdue items pinned in red with the next possible pickup window. If a new appointment leaves no office window for keys, the app warns you at creation — that's the moment to reschedule. The Reminders button on an appointment generates one-tap Google Calendar events timed inside the office window, so your phone reminds you even when the app is closed.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">iPhone tip</div>
+      <div class="card-notes">In Safari, tap Share → "Add to Home Screen" to get a full-screen app with its own icon.</div>
+    </div>`;
+}
+function setOffice(k, v){
+  if(!v) return;
+  db.settings.office = officeCfg();
+  db.settings.office[k] = v;
+  save(); toast("Office hours saved");
+}
+function saveTemplate(){
+  db.settings.messageTemplate = document.getElementById("set-template").value;
+  save(); toast("Template saved");
+}
+function resetTemplate(){
+  db.settings.messageTemplate = DEFAULT_TEMPLATE;
+  save(); render(); toast("Template reset");
+}
+function deletePreset(id){
+  db.presets = db.presets.filter(p => p.id !== id);
+  save(); render();
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "workhub-backup-" + todayISO() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if(!data || typeof data !== "object" || !("todos" in data || "appointments" in data))
+        throw new Error("Not a Work Hub backup");
+      if(!confirm("Replace ALL current data with this backup?")) return;
+      db = Object.assign(defaultDB(), data);
+      db.settings = Object.assign({}, SETTINGS_DEFAULTS, db.settings || {});
+      applyTheme();
+      save(); render(); toast("Backup imported");
+    } catch(e){ alert("Import failed: " + e.message); }
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+
+/* ============================================================
+   LEADER SUMMARY EXPORT (read-only digest for the team leader)
+   ============================================================ */
+function fmtTimeCompact(hhmm){
+  let [h,m] = hhmm.split(":").map(Number);
+  const ap = h >= 12 ? "pm" : "am";
+  h = h % 12; if(h === 0) h = 12;
+  return h + (m ? ":" + String(m).padStart(2,"0") : "") + " " + ap;
+}
+function truncWord(s, n){
+  s = s.trim();
+  if(s.length <= n) return s;
+  const cut = s.slice(0, n + 1);
+  const i = cut.lastIndexOf(" ");
+  return (i > 0 ? cut.slice(0, i) : s.slice(0, n)).trim();
+}
+function keyHolder(a){
+  // null = appointment has no keys prep item (non-viewing) -> omit "(key: …)"
+  if(!(a.prep || []).some(p => p.auto === "keys")) return null;
+  if(a.key_location === "Contractor")
+    return a.contractor_name ? a.contractor_name.trim().split(/\s+/)[0] : "contractor";
+  if(a.key_location === "With me") return "me";
+  if(a.key_location === "Office") return "office";
+  return "?";
+}
+function apptsInRange(startISO, endISO){
+  return db.appointments.filter(a => a.date >= startISO && a.date <= endISO);
+}
+function buildLeaderSummary(startISO, endISO, includeWaiting){
+  const blocks = [];
+  // follow up section: Pending by default, waiting statuses only if toggled, Done never
+  const fups = db.followups.filter(f =>
+    f.status === "Pending" ||
+    (includeWaiting && (f.status === "Waiting on client" || f.status === "Waiting on bank")));
+  fups.sort((a,b) => {
+    if(!!a.due_date !== !!b.due_date) return a.due_date ? -1 : 1;
+    return (a.due_date || "").localeCompare(b.due_date || "");
+  });
+  if(fups.length){
+    blocks.push("Follow up\n\n" + fups.map(f =>
+      "* " + f.client_name.trim() + " - " +
+      truncWord(f.follow_up_about, 40)).join("\n"));
+  }
+  // one block per day that has appointments; empty days skipped
+  const appts = apptsInRange(startISO, endISO)
+    .sort((a,b) => a.date === b.date
+      ? (a.time || "").localeCompare(b.time || "")
+      : a.date.localeCompare(b.date));
+  const byDay = new Map();
+  for(const a of appts){
+    if(!byDay.has(a.date)) byDay.set(a.date, []);
+    byDay.get(a.date).push(a);
+  }
+  for(const [iso, dayAppts] of byDay){
+    const d = fromISO(iso);
+    const header = d.getDate() + "/" + (d.getMonth() + 1) + " (" + cap(WEEKDAYS[d.getDay()].slice(0,3)) + ")";
+    const lines = dayAppts.map(a => {
+      const who = (a.client_name || a.title || "").trim();
+      const holder = keyHolder(a);
+      return "* " + fmtTimeCompact(a.time) + " - " + who + (holder !== null ? " (key: " + holder + ")" : "");
+    });
+    blocks.push(header + "\n\n" + lines.join("\n"));
+  }
+  return blocks.join("\n\n\n");
+}
+
+function openExportModal(){
+  const from = todayISO();
+  const toD = new Date(); toD.setDate(toD.getDate() + 6);
+  openModal(`
+    <h2>Export summary</h2>
+    <div class="field"><label>Range</label>
+      <select id="ex-range" onchange="document.getElementById('ex-custom').style.display=this.value==='custom'?'flex':'none'">
+        <option value="week">This week</option>
+        <option value="next7">Next 7 days</option>
+        <option value="custom">Custom date range</option>
+      </select></div>
+    <div class="field-row" id="ex-custom" style="display:none">
+      <div class="field"><label>From</label><input id="ex-from" type="date" value="${from}"></div>
+      <div class="field"><label>To</label><input id="ex-to" type="date" value="${toISO(toD)}"></div>
+    </div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text)">
+      <input type="checkbox" id="ex-waiting" style="width:20px;height:20px;min-height:0">
+      Include waiting-status follow-ups</label></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="runExport()">Generate</button>
+    </div>
+  `);
+}
+function quickExport(){
+  // one tap: this week's summary, straight to preview
+  const s = startOfWeek(new Date());
+  const e = new Date(s); e.setDate(e.getDate() + 6);
+  exportWithRange(toISO(s), toISO(e), false);
+}
+function runExport(){
+  const range = document.getElementById("ex-range").value;
+  const includeWaiting = document.getElementById("ex-waiting").checked;
+  let start, end;
+  if(range === "week"){
+    const s = startOfWeek(new Date());
+    const e = new Date(s); e.setDate(e.getDate() + 6);
+    start = toISO(s); end = toISO(e);
+  } else if(range === "next7"){
+    start = todayISO();
+    const e = new Date(); e.setDate(e.getDate() + 6);
+    end = toISO(e);
+  } else {
+    start = document.getElementById("ex-from").value;
+    end = document.getElementById("ex-to").value;
+    if(!start || !end || end < start){ toast("Pick a valid date range"); return; }
+    const span = Math.round((fromISO(end) - fromISO(start)) / 86400000) + 1;
+    if(span > 31){
+      if(!confirm("Range is " + span + " days — the message will be long. Only the first 31 days will be exported.")) return;
+      const e = new Date(fromISO(start)); e.setDate(e.getDate() + 30); end = toISO(e);
+    }
+  }
+  exportWithRange(start, end, includeWaiting);
+}
+function exportWithRange(start, end, includeWaiting){
+  // soft self-audit: appointments whose key arrangement is still "?"
+  const missing = apptsInRange(start, end).filter(a => keyHolder(a) === "?").length;
+  if(missing && !confirm(missing + " appointment" + (missing > 1 ? "s have" : " has") +
+    " no key arrangement yet — export anyway?")) return;
+  const text = buildLeaderSummary(start, end, includeWaiting);
+  if(!text){ toast("Nothing to export for this range"); return; }
+  const wa = waLink(db.settings.leader_phone, text);
+  openModal(`
+    <h2>Summary — ${fmtDateShort(start)} to ${fmtDateShort(end)}</h2>
+    <textarea class="msg-preview" id="ex-text" style="min-height:220px">${esc(text)}</textarea>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="copyExport()">${icon('copy',16)} Copy</button>
+      ${wa ? `<button class="btn btn-outline" onclick="sendExportWA()">${icon('message',16)} WhatsApp</button>`
+           : `<button class="btn btn-ghost" onclick="closeModal();go('settings')">Set leader number…</button>`}
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="openExportModal()">Other range / options…</button></div>
+  `);
+}
+function copyExport(){
+  const t = document.getElementById("ex-text").value;
+  navigator.clipboard.writeText(t).then(()=>toast("Copied"), ()=>{
+    document.getElementById("ex-text").select(); document.execCommand("copy"); toast("Copied");
+  });
+}
+function sendExportWA(){
+  const url = waLink(db.settings.leader_phone, document.getElementById("ex-text").value);
+  if(url) window.open(url, "_blank");
+}
+
+/* ============================================================
+   Modal plumbing
+   ============================================================ */
+function openModal(html){
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `<div class="modal">${html}</div>`;
+  root.classList.add("open");
+  root.onclick = e => { if(e.target === root) closeModal(); };
+}
+function closeModal(){
+  const root = document.getElementById("modal-root");
+  root.classList.remove("open");
+  root.innerHTML = "";
+}
+
+// one-time heal: older appointments saved with a key location but no keys prep item
+db.appointments.forEach(syncContractorItem);
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
